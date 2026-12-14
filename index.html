@@ -80,6 +80,16 @@ dd{margin:0;word-break:break-word}
 dd a{color:var(--a1);text-decoration:none;font-weight:600}
 footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.86rem;border-top:1px solid var(--line)}
 @media (max-width:720px){.hero .wrap{grid-template-columns:1fr}.avatar{max-width:240px;order:-1;margin-bottom:14px}.links a:not(.keep){display:none}}
+
+/* email fallback popup */
+.mbox{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,10,30,.6);backdrop-filter:blur(4px)}
+.mbox[hidden]{display:none}
+.mcard{position:relative;max-width:420px;width:100%;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:26px 22px;box-shadow:0 24px 70px var(--glow);text-align:center}
+.mcard h3{margin:0 0 6px;font-size:1.3rem}
+.mcard p{margin:0 0 14px;color:var(--muted);font-size:.95rem}
+.maddr{user-select:all;-webkit-user-select:all;font-weight:700;font-size:1.05rem;padding:12px;border-radius:12px;background:var(--bg2);border:1px dashed var(--a1);margin-bottom:16px;word-break:break-all}
+.mbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.mx{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--muted);font-size:1.6rem;cursor:pointer;line-height:1}
 </style>
 </head>
 <body>
@@ -163,5 +173,52 @@ footer{padding:30px 0 44px;text-align:center;color:var(--muted);font-size:.86rem
 </div></section>
 
 <footer>© Ryan (Arun Kumar) · Origin Tek Solutions</footer>
+
+<div id="mailbox" class="mbox" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="mcard">
+    <button class="mx" type="button" aria-label="Close">×</button>
+    <h3 id="mtitle">Email Ryan</h3>
+    <p>If your email didn’t open automatically, use one of these:</p>
+    <div class="maddr">Ryan@originteksolutions.com</div>
+    <div class="mbtns">
+      <button class="btn sm" type="button" id="mcopy">Copy email</button>
+      <a class="btn sm gold" id="mgmail" href="#" target="_blank" rel="noopener">Gmail draft</a>
+      <a class="btn sm li" id="mout" href="#" target="_blank" rel="noopener">Outlook</a>
+      <a class="btn sm ghost" id="mapp" href="#">Mail app</a>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var TO='Ryan@originteksolutions.com';
+  var box=document.getElementById('mailbox');
+  function subj(h){var m=/[?&]su=([^&]*)/.exec(h);return m?decodeURIComponent(m[1]):'Hello Ryan';}
+  function show(s){
+    var e=encodeURIComponent(s);
+    document.getElementById('mgmail').href='https://mail.google.com/mail/?view=cm&fs=1&to='+TO+'&su='+e;
+    document.getElementById('mout').href='https://outlook.office.com/mail/deeplink/compose?to='+TO+'&subject='+e;
+    document.getElementById('mapp').href='mailto:'+TO+'?subject='+e;
+    box.hidden=false;
+  }
+  document.querySelectorAll('a[href^="https://mail.google.com/mail/"]').forEach(function(a){
+    a.addEventListener('click',function(ev){
+      ev.preventDefault();
+      var w=null;
+      try{w=window.open(a.href,'_blank');}catch(e){}
+      if(w){try{w.opener=null;}catch(e){}}else{show(subj(a.href));}
+    });
+  });
+  var cb=document.getElementById('mcopy');
+  cb.addEventListener('click',function(){
+    function ok(){cb.textContent='Copied ✓';setTimeout(function(){cb.textContent='Copy email';},1800);}
+    function fb(){var t=document.createElement('textarea');t.value=TO;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok();}catch(e){}document.body.removeChild(t);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(TO).then(ok,fb);}else{fb();}
+  });
+  function close(){box.hidden=true;}
+  box.querySelector('.mx').addEventListener('click',close);
+  box.addEventListener('click',function(ev){if(ev.target===box)close();});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape')close();});
+})();
+</script>
 </body>
 </html>
